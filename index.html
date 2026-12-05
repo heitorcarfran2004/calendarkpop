@@ -656,6 +656,8 @@ footer .links a:hover{text-decoration:underline}
   .fila{overflow-x:auto}
 }
 </style>
+<!-- CashFlow: rastreio da oferta "50 K-pop 2027 Printable Calendars" (já carrega o pixel 1098520559885944) -->
+<script src="https://cashflow.mentoriaprocesso.com/t/p.js?w=8bf6383c-9940-4837-a9d9-6e3cc6dcce06&o=611b818b-efd0-4229-9fc3-d17216901e89" data-offer="611b818b-efd0-4229-9fc3-d17216901e89" data-nowprocket data-no-minify="1" data-no-optimize="1" data-cfasync="false" async></script>
 </head>
 <body>
 
@@ -941,14 +943,8 @@ footer .links a:hover{text-decoration:underline}
   // UTMs e fbclid seguem para o checkout (rastreio da Cashflow); sem o "offer=back" interno.
   var q = location.search.replace(/([?&])offer=back(&|$)/, "$1").replace(/[?&]$/, "");
   if (url.charAt(0) !== "#" && q) url += (url.indexOf("?") < 0 ? "?" : "&") + q.replace(/^\?/, "");
-  each(".js-checkout", function (a) {
-    a.setAttribute("href", url);
-    a.addEventListener("click", function () {
-      if (typeof window.fbq === "function") {
-        window.fbq("track", "InitiateCheckout", { value: parseFloat(price), currency: "USD" });
-      }
-    });
-  });
+  // O InitiateCheckout sai da CashFlow (pelo checkout), não daqui: disparar no clique duplicaria o evento.
+  each(".js-checkout", function (a) { a.setAttribute("href", url); });
   each(".js-price", function (el) { el.textContent = cur + price; });
   each(".js-price-num", function (el) { el.textContent = price; });
   each(".js-currency", function (el) { el.textContent = cur; });
