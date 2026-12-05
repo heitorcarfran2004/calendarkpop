@@ -16,7 +16,7 @@
      line read these values (applied by the script at the end of <body>).
      ===================================================================== -->
 <script>
-  window.CHECKOUT_URL = "#checkout-pending";  // TODO: USD checkout link (Hotmart or Cakto), gateway not defined yet
+  window.CHECKOUT_URL = "https://pay.cakto.com.br/32bstdw";  // Cakto USD $17
   window.PRICE        = "17";                 // US$ 17 (o mesmo dos criativos)
   window.PRICE_ANCHOR = "";              // crossed-out "regular price" placeholder; set to "" to hide it
   window.CURRENCY     = "$";
@@ -24,7 +24,7 @@
 
   // BACK REDIRECT: quem aperta "voltar" no navegador cai nesta mesma página com ?offer=back,
   // com o preço de back e o checkout de back (as UTMs vão junto).
-  window.CHECKOUT_URL_BACK = "#checkout-pending";  // TODO: link do checkout de US$ 9,90
+  window.CHECKOUT_URL_BACK = "https://pay.cakto.com.br/h4chwsc";  // Cakto USD $9.90 (back)
   window.PRICE_BACK        = "9.90";
   window.BACK_OFFER = /(^|[?&])offer=back(&|$)/.test(location.search);
   if (window.BACK_OFFER) {
