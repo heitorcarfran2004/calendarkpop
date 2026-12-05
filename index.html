@@ -49,9 +49,9 @@
 </script>
 
 <!-- =====================================================================
-     META PIXEL (placeholder): paste the Meta Pixel base code here when the
-     Pixel ID exists. PageView goes here; InitiateCheckout is already wired
-     to the buy buttons (script at the end of <body>, fires only if fbq exists).
+     META PIXEL: NÃO colar o pixel aqui. O script da CashFlow (fim do <head>)
+     já carrega o pixel desta oferta e manda PageView/ViewContent; o
+     InitiateCheckout e a compra saem do checkout pela CashFlow.
      ===================================================================== -->
 
 <style>
@@ -1026,9 +1026,6 @@ footer .links a:hover{text-decoration:underline}
     }
     var perCal = (Math.floor(parseFloat(price) * 100 / n) + 1) + "¢";
     each(".js-per-cal-bk", function (el) { el.textContent = perCal; });
-    each("#last-chance .js-checkout", function (a) {
-      a.addEventListener("click", function () { if (typeof window.fbq === "function") window.fbq("track", "InitiateCheckout", { value: parseFloat(price), currency: "USD" }); });
-    });
 
     var sticky = document.createElement("div");
     sticky.className = "bk-sticky";
