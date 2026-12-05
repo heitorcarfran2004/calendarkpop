@@ -964,17 +964,93 @@ footer .links a:hover{text-decoration:underline}
   });
 
   if (window.BACK_OFFER) {
-    // Oferta de back: faixa fixa no topo com o preço novo.
-    document.title = "Wait! 50 K-pop 2027 Calendars for " + cur + price;
-    var bar = document.createElement("div");
-    bar.className = "back-bar";
-    bar.innerHTML = "<b>WAIT! 🎁 One-time offer:</b> all 50 calendars for <b>" + cur + price + "</b> <s>" + cur + anchor + "</s>";
+    /* ===== OFERTA DE BACK: página própria de "última chance" =====
+       - abre num bloco de oferta (antes/depois do preço, -42%, cronômetro de 10 min, 1 botão);
+       - vai direto para "o que você recebe" + garantia; corta o resto da página longa (decisão rápida);
+       - barra fixa embaixo com preço e cronômetro;
+       - o cronômetro é de verdade: quando zera, a oferta acaba e a página volta para $17 e o checkout normal. */
+    var off = Math.round((1 - parseFloat(price) / parseFloat(anchor)) * 100);
+    var CH = "kp_back_fim", fim;
+    try { fim = +sessionStorage.getItem(CH); } catch (e) {}
+    if (!fim) { fim = Date.now() + 10 * 60 * 1000; try { sessionStorage.setItem(CH, String(fim)); } catch (e) {} }
+    document.title = "Wait! All 50 K-pop 2027 Calendars for " + cur + price;
+    document.body.classList.add("modo-back");
+
     var st = document.createElement("style");
-    st.textContent = ".back-bar{position:sticky;top:0;z-index:999;background:linear-gradient(90deg,#ff3d8b,#8b5cf6);color:#fff;" +
-      "font:600 15px/1.35 'Plus Jakarta Sans',system-ui,sans-serif;text-align:center;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}" +
-      ".back-bar b{font-weight:800}.back-bar s{opacity:.75;margin-left:4px}";
+    st.textContent =
+      "body.modo-back .faixa,body.modo-back .hero,body.modo-back #inside,body.modo-back #how-it-works,body.modo-back #final{display:none!important}" +
+      ".bk{position:relative;background:radial-gradient(120% 80% at 50% 0,#3a1450 0,#140a22 60%,#0d0817 100%);color:#fff;text-align:center;padding:26px 18px 90px;overflow:hidden}" +
+      ".bk-tag{display:inline-block;background:#ffcf5a;color:#1a0f24;font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px;animation:bkpulse 1.4s ease-in-out infinite}" +
+      "@keyframes bkpulse{50%{transform:scale(1.06)}}" +
+      ".bk h1{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(2.1rem,9vw,3.4rem);line-height:1;margin:16px 0 8px}" +
+      ".bk h1 em{font-style:normal;color:var(--rosa)}" +
+      ".bk-sub{color:var(--suave);font-size:1rem;max-width:30em;margin:0 auto 18px}" +
+      ".bk-preco{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 4px}" +
+      ".bk-de{font-size:1.5rem;color:var(--suave);text-decoration:line-through;text-decoration-color:var(--rosa);text-decoration-thickness:3px}" +
+      ".bk-por{font-family:var(--numero);font-size:clamp(4rem,20vw,6rem);line-height:.9;color:#fff;text-shadow:0 0 30px rgba(255,79,163,.55)}" +
+      ".bk-off{background:var(--rosa);color:#fff;font-weight:800;border-radius:12px;padding:8px 10px;transform:rotate(-6deg);font-size:1.05rem}" +
+      ".bk-unid{color:var(--rosa2);font-weight:700;margin-bottom:18px}" +
+      ".bk-timer{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px 16px;margin-bottom:18px;font-weight:700}" +
+      ".bk-timer b{font-variant-numeric:tabular-nums;font-size:1.5rem;color:#ffcf5a;min-width:3.2em}" +
+      ".bk-img{display:flex;justify-content:center;gap:8px;margin:0 auto 20px;max-width:460px}" +
+      ".bk-img img{width:31%;border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.5);background:#fff}" +
+      ".bk-img img:nth-child(1){transform:rotate(-5deg)}.bk-img img:nth-child(3){transform:rotate(5deg)}" +
+      ".bk .btn{max-width:460px;margin:0 auto}" +
+      ".bk-ok{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:14px;color:var(--suave);font-size:.88rem}" +
+      ".bk-ok span:before{content:'✓ ';color:#5be3a0;font-weight:800}" +
+      ".bk-sticky{position:fixed;left:0;right:0;bottom:0;z-index:999;display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(13,8,23,.96);border-top:1px solid rgba(255,79,163,.4);backdrop-filter:blur(8px);color:#fff}" +
+      ".bk-sticky .bk-st-txt{flex:1;line-height:1.2;font-size:.85rem;color:var(--suave)}" +
+      ".bk-sticky .bk-st-txt b{display:block;color:#fff;font-size:1.15rem}" +
+      ".bk-sticky .bk-st-txt i{font-style:normal;color:#ffcf5a;font-weight:800;font-variant-numeric:tabular-nums}" +
+      ".bk-sticky a{flex:0 0 auto;background:linear-gradient(90deg,var(--rosa),var(--lilas2));color:#fff;font-weight:800;text-transform:uppercase;text-decoration:none;border-radius:14px;padding:14px 18px;font-size:.95rem}" +
+      "body.modo-back{padding-bottom:84px}" +
+      "body.modo-back #offer .caixa-preco .rot{color:#ffcf5a;font-weight:800}";
     document.head.appendChild(st);
-    document.body.insertBefore(bar, document.body.firstChild);
+
+    var bk = document.createElement("section");
+    bk.className = "bk"; bk.id = "last-chance";
+    bk.innerHTML =
+      '<span class="bk-tag">Wait! One-time offer</span>' +
+      '<h1>Don’t leave <em>empty-handed</em></h1>' +
+      '<p class="bk-sub">Since you almost left, here’s a price we don’t show anywhere else: all 50 K-pop 2027 calendars, the full pack, for less than half.</p>' +
+      '<div class="bk-preco"><span class="bk-de">' + cur + anchor + '</span><span class="bk-por">' + cur + price + '</span><span class="bk-off">-' + off + '%</span></div>' +
+      '<div class="bk-unid">10 groups × 5 styles · less than <span class="js-per-cal-bk"></span> per calendar</div>' +
+      '<div class="bk-timer">⏳ This price ends in <b class="js-bk-timer">10:00</b></div>' +
+      '<div class="bk-img"><img src="img-en/hero-bts-chibi.webp" alt="BTS desk calendar"><img src="img-en/hero-skz-capa.webp" alt="Stray Kids wall calendar"><img src="img-en/hero-bp-folhinha.webp" alt="BLACKPINK one-page calendar"></div>' +
+      '<a class="btn js-checkout" href="' + url + '">Yes! Get all 50 for ' + cur + price + '<small>One-time payment · instant access by email</small></a>' +
+      '<div class="bk-ok"><span>All 10 groups</span><span>Print-ready PDF</span><span>7-day money-back guarantee</span></div>';
+    document.body.insertBefore(bk, document.body.firstChild);
+    // logo depois: "o que você recebe" + preço + garantia, e as provas (estilos e grupos)
+    var oferta = document.getElementById("offer");
+    if (oferta) {
+      bk.parentNode.insertBefore(oferta, bk.nextSibling);
+      var k = oferta.querySelector(".kicker"); if (k) k.textContent = "Last chance at this price";
+      var h = oferta.querySelector("h2"); if (h) h.innerHTML = "Everything you get for <em>" + cur + price + "</em>";
+      var rot = oferta.querySelector(".caixa-preco .rot"); if (rot) rot.textContent = "Only on this page, only now";
+    }
+    var perCal = (Math.floor(parseFloat(price) * 100 / n) + 1) + "¢";
+    each(".js-per-cal-bk", function (el) { el.textContent = perCal; });
+    each("#last-chance .js-checkout", function (a) {
+      a.addEventListener("click", function () { if (typeof window.fbq === "function") window.fbq("track", "InitiateCheckout", { value: parseFloat(price), currency: "USD" }); });
+    });
+
+    var sticky = document.createElement("div");
+    sticky.className = "bk-sticky";
+    sticky.innerHTML = '<div class="bk-st-txt"><b>' + cur + price + ' <s style="opacity:.6;font-size:.8em">' + cur + anchor + '</s></b>Ends in <i class="js-bk-timer">10:00</i></div><a class="js-checkout" href="' + url + '">Get it now</a>';
+    document.body.appendChild(sticky);
+
+    // cronômetro de verdade: ao zerar, a oferta acaba (preço e checkout voltam ao normal)
+    var tick = function () {
+      var s = Math.max(0, Math.round((fim - Date.now()) / 1000));
+      var txt = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+      each(".js-bk-timer", function (el) { el.textContent = txt; });
+      if (s <= 0) {
+        clearInterval(iv);
+        var normal = location.pathname + location.search.replace(/([?&])offer=back(&|$)/, "$1").replace(/[?&]$/, "") + location.hash;
+        location.replace(normal);
+      }
+    };
+    var iv = setInterval(tick, 1000); tick();
   } else {
     // Back redirect: depois que a página carrega, cria uma entrada no histórico; o "voltar" cai na oferta de back.
     var go = function () {
@@ -982,6 +1058,8 @@ footer .links a:hover{text-decoration:underline}
       location.replace(location.pathname + location.search + sep + "offer=back" + location.hash);
     };
     var arm = function () {
+      // quem já viu a oferta de back nesta sessão não cai nela de novo (senão o "voltar" fica preso num vai e volta)
+      try { if (sessionStorage.getItem("kp_back_fim")) return; } catch (e) {}
       try {
         history.pushState({ kpBack: 1 }, "", location.href);
         window.addEventListener("popstate", go);
