@@ -22,6 +22,17 @@
   window.CURRENCY     = "$";
   window.CALENDARS    = 50;                   // used for "less than X¢ per calendar"
 
+  // BACK REDIRECT: quem aperta "voltar" no navegador cai nesta mesma página com ?offer=back,
+  // com o preço de back e o checkout de back (as UTMs vão junto).
+  window.CHECKOUT_URL_BACK = "#checkout-pending";  // TODO: link do checkout de US$ 9,90
+  window.PRICE_BACK        = "9.90";
+  window.BACK_OFFER = /(^|[?&])offer=back(&|$)/.test(location.search);
+  if (window.BACK_OFFER) {
+    window.PRICE_ANCHOR = window.PRICE;          // "Regular price $17" riscado
+    window.PRICE = window.PRICE_BACK;
+    window.CHECKOUT_URL = window.CHECKOUT_URL_BACK;
+  }
+
   // Images: the page asks for img-en/<file> (English renders). While a file
   // is not there yet, it falls back to img/<file> (Portuguese renders).
   window.IMG_BASE     = "img-en/";
@@ -927,6 +938,9 @@ footer .links a:hover{text-decoration:underline}
   var n = window.CALENDARS || 50;
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
 
+  // UTMs e fbclid seguem para o checkout (rastreio da Cashflow); sem o "offer=back" interno.
+  var q = location.search.replace(/([?&])offer=back(&|$)/, "$1").replace(/[?&]$/, "");
+  if (url.charAt(0) !== "#" && q) url += (url.indexOf("?") < 0 ? "?" : "&") + q.replace(/^\?/, "");
   each(".js-checkout", function (a) {
     a.setAttribute("href", url);
     a.addEventListener("click", function () {
@@ -948,6 +962,34 @@ footer .links a:hover{text-decoration:underline}
   each(".js-per-cal", function (el) {
     el.textContent = cents < 100 ? cents + "¢" : cur + (cents / 100).toFixed(2);
   });
+
+  if (window.BACK_OFFER) {
+    // Oferta de back: faixa fixa no topo com o preço novo.
+    document.title = "Wait! 50 K-pop 2027 Calendars for " + cur + price;
+    var bar = document.createElement("div");
+    bar.className = "back-bar";
+    bar.innerHTML = "<b>WAIT! 🎁 One-time offer:</b> all 50 calendars for <b>" + cur + price + "</b> <s>" + cur + anchor + "</s>";
+    var st = document.createElement("style");
+    st.textContent = ".back-bar{position:sticky;top:0;z-index:999;background:linear-gradient(90deg,#ff3d8b,#8b5cf6);color:#fff;" +
+      "font:600 15px/1.35 'Plus Jakarta Sans',system-ui,sans-serif;text-align:center;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}" +
+      ".back-bar b{font-weight:800}.back-bar s{opacity:.75;margin-left:4px}";
+    document.head.appendChild(st);
+    document.body.insertBefore(bar, document.body.firstChild);
+  } else {
+    // Back redirect: depois que a página carrega, cria uma entrada no histórico; o "voltar" cai na oferta de back.
+    var go = function () {
+      var sep = location.search ? "&" : "?";
+      location.replace(location.pathname + location.search + sep + "offer=back" + location.hash);
+    };
+    var arm = function () {
+      try {
+        history.pushState({ kpBack: 1 }, "", location.href);
+        window.addEventListener("popstate", go);
+      } catch (e) {}
+    };
+    if (document.readyState === "complete") setTimeout(arm, 0);
+    else window.addEventListener("load", function () { setTimeout(arm, 0); });
+  }
 })();
 </script>
 
